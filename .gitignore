@@ -1,0 +1,5 @@
+dl/
+raw/
+out/
+*.ttf
+__pycache__/

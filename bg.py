@@ -1,8 +1,9 @@
-# usage: bg.py  -> out/bg_{night,dawn,violet}.mp4  (moving starry sky + ridges, loops not needed)
+# usage: bg.py [seconds] [name ...]  -> out/bg_{night,dawn,violet}.mp4  (moving starry sky + ridges, loops not needed)
 import numpy as np,subprocess,os
 from PIL import Image,ImageDraw
 from multiprocessing import Pool
-W,H,FPS,T=1080,1920,30,84
+import sys
+W,H,FPS=1080,1920,30;T=int(sys.argv[1]) if len(sys.argv)>1 else 84
 P={"night":([[6,12,34],[18,36,74],[62,74,110],[196,142,104]],[(92,80,102),(46,44,70),(14,18,38)],4),
 "dawn":([[4,26,34],[10,58,66],[60,110,108],[226,186,128]],[(74,104,100),(30,62,66),(8,26,32)],21),
 "violet":([[20,8,38],[48,24,78],[110,62,110],[232,150,120]],[(110,72,108),(58,36,74),(22,12,36)],33)}
@@ -28,7 +29,7 @@ def frame(n):
         o=t/T*sp;i=int(o);q=np.float32(o-i);mm=m[:,i:i+W]*(1-q)+m[:,i+1:i+1+W]*q;b*=1-mm;b+=col*mm
     return np.clip(f,0,255).astype(np.uint8).tobytes()
 if __name__=="__main__":
-    for name in P:
+    for name in sys.argv[2:] or P:
         p=subprocess.Popen(f"ffmpeg -y -v error -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r {FPS} -i - -c:v libx264 -crf 12 -preset ultrafast -pix_fmt yuv420p out/tmpbg.mp4".split(),stdin=subprocess.PIPE)
         with Pool(2,init,(name,)) as pool:
             for x in pool.imap(frame,range(T*FPS),chunksize=8):p.stdin.write(x)

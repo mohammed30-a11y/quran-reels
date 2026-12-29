@@ -1,4 +1,4 @@
-# usage: reel2.py SURAH FROM TO BG out.mp4 [basmala] [--test]
+# usage: reel.py SURAH FROM TO BG out.mp4 [basmala] [--test]
 import json,sys,subprocess,os,re,numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 W,H,FPS=1080,1920,30;Y0,TH=530,1000
@@ -60,7 +60,8 @@ if TEST:
         ims.append(Image.fromarray(draw(np.frombuffer(b,np.uint8).reshape(H,W,3).copy(),t)).resize((432,768)))
     o=Image.new("RGB",(432*n,768));[o.paste(x,(432*i,0)) for i,x in enumerate(ims)];o.save(OUT);print(OUT,round(T,1))
 else:
-    assert N<=84*FPS
+    bgd=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",f"out/bg_{BG}.mp4"]))
+    assert N<=bgd*FPS,"background too short: rerun bg.py with more seconds"
     r=subprocess.Popen(["ffmpeg","-v","error","-i",f"out/bg_{BG}.mp4","-frames:v",str(N),"-f","rawvideo","-pix_fmt","rgb24","-"],stdout=subprocess.PIPE)
     fc="".join(f"[{i}:a]" for i in range(1,n+1))+f"concat=n={n}:v=0:a=1,apad,atrim=0:{N/FPS}[a]"
     tmp=OUT[:-4]+".tmp.mp4"
