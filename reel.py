@@ -3,6 +3,7 @@ import json,sys,subprocess,os,re,numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 W,H,FPS=1080,1920,30;Y0,TH=530,1000
 SU,A,B,BG,OUT=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),sys.argv[4],sys.argv[5];TEST="--test" in sys.argv
+_L=json.load(open("backgrounds/layout.json")).get(BG,{});Y0=_L.get("text_center",1030)-TH//2;TMAX=_L.get("text_max",930)
 ch=lambda n:json.load(open(f"dl/quran-json-3.1.2/package/dist/chapters/{n}.json"))
 J=ch(SU);V=[(SU,v["id"],v["text"]) for v in J["verses"] if A<=v["id"]<=B]
 FIX={0x657:0x8f0,0x65e:0x8f1,0x656:0x8f2} # dataset's legacy open-tanween codes -> Unicode ones the font draws
@@ -32,7 +33,7 @@ def text(t,num,size=104):
         if c and f.getlength(x,**kw)>820:L.append(c);c=w
         else:c=x
     L.append(c);lh=int(size*2.07)
-    if lh*len(L)>930:return text(t,num,size-6)
+    if lh*len(L)>TMAX:return text(t,num,size-6)
     im=Image.new("L",(W,TH));d=ImageDraw.Draw(im)
     for i,l in enumerate(L):d.text((W/2,TH/2-lh*(len(L)-1)/2+i*lh),l,font=f,fill=255,anchor="mm",**kw)
     return im
